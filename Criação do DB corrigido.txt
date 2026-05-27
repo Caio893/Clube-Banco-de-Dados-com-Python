@@ -1,0 +1,136 @@
+DROP DATABASE IF EXISTS sistema_aviacao;
+CREATE DATABASE sistema_aviacao CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE sistema_aviacao;
+
+CREATE TABLE cia_aerea (
+    id_cia INT(5) AUTO_INCREMENT,
+    nome VARCHAR(80),
+    cnpj VARCHAR(15),
+    email VARCHAR(30),
+    status_ativo CHAR(1),
+    PRIMARY KEY (id_cia)
+);
+
+CREATE TABLE aeronave (
+    id_aeronave INT(5) AUTO_INCREMENT,
+    modelo VARCHAR(80),
+    capacidade INT(3),
+    envergadura INT(3),
+    fabricante VARCHAR(80),
+    status_ativo CHAR(1),
+    PRIMARY KEY (id_aeronave)
+);
+
+CREATE TABLE aeroporto (
+    cod_aeroporto INT(4) AUTO_INCREMENT,
+    nome VARCHAR(30),
+    sigla CHAR(3),
+    cidade VARCHAR(20),
+    PRIMARY KEY (cod_aeroporto)
+);
+
+CREATE TABLE passageiro (
+    id_passageiro INT(5) AUTO_INCREMENT,
+    nome VARCHAR(30),
+    email VARCHAR(30),
+    tel VARCHAR(15),
+    dt_nasc DATE,
+    PRIMARY KEY (id_passageiro)
+);
+
+CREATE TABLE voo (
+    cod_voo VARCHAR(10),
+    hora_partida INT(4),
+    hora_chegada INT(4),
+    cod_aeroporto INT(4),
+    cidade_origem VARCHAR(20),
+    cidade_destino VARCHAR(20),
+    PRIMARY KEY (cod_voo),
+    CONSTRAINT fk_voo
+        FOREIGN KEY (cod_aeroporto)
+        REFERENCES aeroporto(cod_aeroporto)
+);
+
+CREATE TABLE aeronave_cia (
+    id_aeronave INT(5),
+    id_cia INT(5),
+    data_aquisicao DATE,
+    PRIMARY KEY (id_aeronave, id_cia),
+    CONSTRAINT fk_id_aeronave
+        FOREIGN KEY (id_aeronave)
+        REFERENCES aeronave(id_aeronave),
+    CONSTRAINT fk_id_cia
+        FOREIGN KEY (id_cia)
+        REFERENCES cia_aerea(id_cia)
+);
+
+CREATE TABLE reserva (
+    cod_reserva VARCHAR(10),
+    id_passageiro INT(5),
+    cod_voo VARCHAR(10),
+    assento VARCHAR(3),
+    dt_reserva DATE,
+    PRIMARY KEY (cod_reserva),
+    CONSTRAINT fk_reserva_passageiro
+        FOREIGN KEY (id_passageiro)
+        REFERENCES passageiro(id_passageiro),
+    CONSTRAINT fk_reserva_voo
+        FOREIGN KEY (cod_voo)
+        REFERENCES voo(cod_voo)
+);
+
+INSERT INTO cia_aerea (nome, cnpj, email, status_ativo)
+VALUES
+('GOL Linhas Aéreas', '111111111111110', 'gol@gol.com.br', 'S'),
+('LATAM Airlines Brasil', '111111111111111', 'latam@latam.com.br', 'S'),
+('Azul Linhas Aéreas', '111111111111112', 'azul@azul.com.br', 'S'),
+('Voepass Linhas Aéreas', '111111111111113', 'voepass@voepass.com.br', 'S'),
+('Avianca Brasil', '111111111111114', 'avianca@avianca.com.br', 'S');
+
+INSERT INTO aeronave (modelo, capacidade, envergadura, fabricante, status_ativo)
+VALUES
+('Boeing 737-300', 180, 90, 'Boeing', 'S'),
+('Boeing 737-800', 189, 95, 'Boeing', 'S'),
+('Boeing 777-300ER', 396, 120, 'Boeing', 'S'),
+('Airbus A320', 174, 92, 'Airbus', 'S'),
+('Embraer E195-E2', 136, 85, 'Embraer', 'S');
+
+INSERT INTO aeroporto (nome, sigla, cidade)
+VALUES
+('Aeroporto de Guarulhos', 'GRU', 'Sao Paulo'),
+('Aeroporto Santos Dumont', 'SDU', 'Rio de Janeiro'),
+('Aeroporto do Galeao', 'GIG', 'Rio de Janeiro'),
+('Aeroporto de Brasilia', 'BSB', 'Brasilia'),
+('Aeroporto de Recife', 'REC', 'Recife');
+
+INSERT INTO passageiro (nome, email, tel, dt_nasc)
+VALUES
+('Caio Marcio', 'caio@email.com', '21965399168', '1993-03-08'),
+('Rogério Bailly', 'bailly@email.com', '21959875636', '1957-03-25'),
+('Raffos', 'raffos@email.com', '21942659875', '1997-04-25'),
+('Ana Lima', 'ana@email.com', '21945626987', '2000-12-11'),
+('Laura Dias', 'laura@email.com', '21965849874', '1999-11-05');
+
+INSERT INTO voo
+VALUES
+('G31001', 0830, 1600, 1, 'Sao Paulo', 'Paris'),
+('LA2002', 0945, 1100, 2, 'Rio de Janeiro', 'Londres'),
+('AZ3003', 1200, 2000, 3, 'Rio de Janeiro', 'Nova York'),
+('AV5005', 1530, 2200, 4, 'Brasilia', 'Zurique'),
+('CS1010', 2100, 0500, 5, 'Recife', 'Dubai');
+
+INSERT INTO aeronave_cia
+VALUES
+(1, 1, '2018-03-10'),
+(2, 2, '2019-06-15'),
+(3, 3, '2020-01-20'),
+(4, 4, '2021-08-05'),
+(5, 5, '2022-04-18');
+
+INSERT INTO reserva
+VALUES
+('R000', 1, 'G31001', '12A', '2026-03-25'),
+('R001', 2, 'LA2002', '14B', '2026-03-25'),
+('R002', 3, 'AZ3003', '08C', '2026-03-25'),
+('R003', 4, 'AV5005', '16D', '2026-03-25'),
+('R004', 5, 'CS1010', '03A', '2026-03-25');
